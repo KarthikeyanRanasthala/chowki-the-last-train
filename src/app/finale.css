@@ -1,4 +1,4 @@
-.finale { flex-direction: row; align-items: center; padding: 4vh 5vw; gap: 5vw; justify-content: space-between }
+.finale { flex-direction: row; align-items: center; padding: 2.6vh 5vw; gap: 5vw; justify-content: space-between }
 .finale .train-art { position: fixed }
 .headlight { position: absolute; width: 70%; height: 50%; top: 2%; right: 65%; background: radial-gradient(ellipse at right,#ffe2a5ad,transparent 62%); mask-image: conic-gradient(from 0deg at right center, transparent 249deg,black 264deg 276deg,transparent 291deg); transform-origin: center right; animation: headlight 5s ease-in-out infinite alternate; mix-blend-mode: screen; filter: blur(10px) }
 @keyframes headlight { from { transform: rotate(-8deg); opacity: .45 } to { transform: rotate(14deg); opacity: .95 } }
@@ -10,47 +10,80 @@
 .dossier {
   background: var(--paper); background-blend-mode: soft-light; color: #34261a;
   box-shadow: 0 9px 37px #000c, inset 0 0 0 6px #dbc494,inset 0 0 0 8px #88663899,inset 0 0 0 10px #ecd6a2,inset 0 0 0 11px #8866389c;
-  padding: 28px 34px; width: clamp(560px,45vw,770px); animation: panel-in .5s;
+  padding: 25px 32px; width: clamp(560px,46vw,770px); animation: panel-in .5s; container-type: inline-size;
 }
-.dossier header,.summary,.final-actions,.final-actions button { display: flex; justify-content: space-between; align-items: center; gap: 12px }
-.dossier header { border-bottom: 3px double #734125; padding-bottom: 10px; text-transform: uppercase }
-.dossier header span,.summary,.tally,.telemetry h3 { font: 650 12px var(--font-mono); color: #704323; letter-spacing: .05em; text-transform: uppercase }
-.dossier .wheel { width: 45px; color: #733622 }
-.dossier h2 { font: 850 clamp(22px,2vw,34px)/1.2 var(--slab) }
-.summary { margin: 12px 0 }
-.summary b,.summary strong { color: #2a251d; font: 800 35px/1.15 var(--slab); display: block; text-transform: none }
+.dateline,.masthead,.summary,.final-actions,.final-actions button { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.dateline,.dossier-label,.summary,.tally,.telemetry summary { font: 650 12px/1.35 var(--font-mono); color: #704323; letter-spacing: .05em; text-transform: uppercase }
+.front-page { color: #2b2117; text-align: center }
+.dateline { font-size: 10px; letter-spacing: .11em; padding-bottom: 5px; border-bottom: 1px solid }
+.masthead {
+  white-space: nowrap; padding: 6px 0 7px; border-bottom: 4px double;
+  font: 900 5.53cqw/1.12 var(--slab); letter-spacing: -.04em; gap: 0;
+}
+.masthead span { font: 600 2.68cqw/1.2 var(--display); letter-spacing: .045em; color: #ffefc9; background: #922b1d; padding: .26em .45em }
+.front-page h2 { font: 700 6.23cqw/1.09 var(--display); text-wrap: balance; margin: 9px 0 7px; letter-spacing: -.01em }
+.deck { font: 590 clamp(13px,2.39cqw,18px)/1.35 var(--slab); text-wrap: balance; color: #55351d }
+.dispatch { margin-top: 10px; border: 1px solid #94512799; background: #9955240d; padding: 6px 4px; font: 630 1.95cqw/1.35 var(--font-sans); color: #7b261a; text-wrap: balance }
+.dossier-label { display: flex; align-items: center; gap: 7px; margin-top: 14px; padding-bottom: 5px; border-bottom: 1px solid #734125; font-size: 11px }
+.dossier .wheel { width: 18px; color: #733622 }
+.summary { margin: 8px 0 }
+.summary div:last-child { text-align: right }
+.summary b,.summary strong { color: #2a251d; font: 800 32px/1.15 var(--slab); display: block; text-transform: none }
 .summary strong { font-size: 26px; color: #1e513f }
-.tally { padding: 8px 0; border-block: 1px solid #80693f7d; font-size: 11px; letter-spacing: .02em }
-.dossier li { display: grid; align-items: center; gap: 8px; grid-template-columns: 26px 1fr auto 48px; font: 640 13px var(--font-mono); border-bottom: 1px dashed #725a386e; padding: 8px 0 }
-.dossier li b { font: 750 16px var(--slab) }
-.dossier li small,.telemetry span { display: block; font: 580 12px var(--font-sans); color: #5f472a }
+.tally { padding: 7px 0; border-block: 1px solid #80693f7d; font-size: 11px; letter-spacing: .02em }
+.dossier li { display: grid; align-items: center; gap: 8px; grid-template-columns: 26px 1fr auto 48px; font: 640 13px/1.3 var(--font-mono); border-bottom: 1px dashed #725a386e; padding: 7px 0 }
+.dossier li b { font: 750 16px/1.3 var(--slab) }
+.dossier li small,.telemetry span { display: block; font: 580 12px/1.35 var(--font-sans); color: #5f472a }
 .dossier li strong { font-size: 15px; text-align: right }
 .dossier .right,.dossier .right small { color: #185039 }
 .dossier .wrong { color: #9f2119 }
-.telemetry { margin: 14px 0 18px }
-.telemetry>div { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px 12px; margin-top: 6px }
-.telemetry b { font: 730 13px var(--font-sans) }
+.telemetry { margin: 12px 0 15px }
+.telemetry summary { cursor: pointer }
+.telemetry>div { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px 12px; margin-top: 6px; line-height: 1 }
+.telemetry b { font: 730 13px/1.35 var(--font-sans) }
 .telemetry span { font-size: 11px }
-.final-actions button { justify-content: center; font: 550 15px var(--display); letter-spacing: .04em; flex: 1; padding: 12px 8px; border: 1px solid #483620; color: #382916; text-transform: uppercase }
+.final-actions button { justify-content: center; font: 550 15px/1.3 var(--display); letter-spacing: .04em; flex: 1; padding: 12px 8px; border: 1px solid #483620; color: #382916; text-transform: uppercase }
 .final-actions button:last-child { background: #233831; color: var(--ivory) }
 .final-actions button:hover { box-shadow: inset 0 0 0 2px #bf975e }
+@media(min-width:961px) and (max-height:840px) {
+  .finale { padding-block: 10px }
+  .dossier { padding-block: 22px }
+  .front-page h2 { font-size: min(6.23cqw,4.25vh) }
+  .dossier li { padding-block: 4px }
+  .dossier-label { margin-top: 10px }
+  .telemetry { margin-block: 10px }
+}
 @media(max-width:960px) {
-  .finale { flex-direction: column; padding: 20vh 3% 34px; gap: 24px }
-  .midnight { align-self: center; margin-bottom: 0 }
-  .midnight p { font-size: 15px }
-  .dossier { width: min(100%,570px); padding: 24px }
-  .dossier header span,.summary,.tally,.telemetry h3 { font-size: 10px }
-  .dossier h2 { font-size: 18px }
-  .dossier .wheel { width: 28px }
-  .summary strong { font-size: 19px }
+  .finale { flex-direction: column; padding: 7vh 2.5% 18px; gap: 14px; justify-content: center }
+  .midnight { align-self: center; flex: none; margin-bottom: 0 }
+  .midnight .wings { width: 90px }
+  .midnight h1 { line-height: 1.18 }
+  .midnight p { font-size: 14px }
+  .dossier { width: min(100%,600px); padding: 21px 22px }
+  .dossier-label,.summary,.telemetry summary { font-size: 10px }
+  .tally { font-size: clamp(9px,2.9cqw,11px); letter-spacing: 0 }
+  .dispatch { font-size: 12px }
+  .summary strong { font-size: 20px }
   .summary b { font-size: 26px }
-  .dossier li { grid-template-columns: 1fr auto 35px; gap: 5px; font-size: 11px }
+  .dossier li { grid-template-columns: 1fr auto 38px; gap: 5px; font-size: 11px }
   .dossier li>span { display: none }
   .dossier li b,.dossier li strong { font-size: 13px }
   .dossier li small { font-size: 11px }
-  .telemetry>div { grid-template-columns: 1fr 1fr }
-  .final-actions { flex-direction: column }
-  .final-actions button { width: 100% }
+}
+@media(max-width:520px) {
+  .finale { padding-top: 3.5vh }
+  .finale>.tool-key { top: 14px; left: 14px }
+  .dossier { padding-inline: 19px }
+  .dateline { font-size: 9px }
+  .front-page h2 { font-size: 6.65cqw }
+  .dossier-label { margin-top: 10px; font-size: 2.8cqw }
+  .dossier-label .wheel { width: 15px }
+  .dossier li { padding-block: 6px }
+  .telemetry { margin: 0 0 6px }
+  .telemetry summary { padding-block: 12px }
+  .telemetry>div { grid-template-columns: repeat(2,1fr); margin: 0 0 12px }
+  .final-actions button { padding-inline: 3px; font-size: 12px; gap: 5px; letter-spacing: .015em }
+  .final-actions svg { width: 15px }
 }
 @media(max-width:780px), (max-aspect-ratio:1/1) {
   .headlight { width: 76%; height: 30%; top: 0; right: 60% }

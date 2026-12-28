@@ -60,10 +60,17 @@ export function Panel({ title, children, onClose, variant = "" }: {
 }
 
 export function Instructions() {
-  return <ol className="instructions">
+  return <><ol className="instructions">
     <li><b>Inspect the papers.</b> Decode each document into English. Slide the permit under the lamp to read the scan.</li>
     <li><b>Question the courier.</b> Ask up to three questions by voice, text or a radio key. Nerves alone prove nothing.</li>
     <li><b>Pin the evidence.</b> Tap two conflicting fields to link them. A proven hold earns 50 extra points. A conspiracy link adds 250.</li>
     <li><b>Stamp your verdict.</b> Clear genuine freight or hold a forgery for 100 points. A wrongful hold costs 150. A missed fraud costs 200.</li>
-  </ol>;
+  </ol>
+    <div className="shortcut-list">
+      <h3>Desk shortcuts</h3>
+      <span><kbd>Space</kbd> Hold to talk</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Ask a question</span>
+      <span><kbd>C</kbd> Clear freight</span><span><kbd>H</kbd> Hold freight</span>
+      <span><kbd>R</kbd> Replay voice</span><span><kbd>L</kbd> Toggle case log</span>
+    </div>
+  </>;
 }

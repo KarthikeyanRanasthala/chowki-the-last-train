@@ -79,7 +79,7 @@ export default function Home() {
       }}/>;
   }
   const desk = stamped ?? state;
-  return <CheckpostDesk key={desk.caseIndex} state={desk} dispatch={dispatch} {...audio} sound={sound}
+  return <CheckpostDesk state={desk} dispatch={dispatch} {...audio} sound={sound}
     seconds={state.secondsRemaining} score={state.score} usage={usage} report={report}
     row={stamped ? state.history.at(-1) : undefined}
     stamp={verdict => {

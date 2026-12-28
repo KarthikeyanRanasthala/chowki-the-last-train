@@ -169,6 +169,31 @@ export class SoundEffects {
     this.burst(0.015, 0.06, 2900, urgent ? 0.18 : 0.08);
     if (urgent) this.strike(1010, 510, 0.04, 0.045, 0.5);
   }
+  locomotivePass() {
+    if (!this.context || this.muted) return;
+    this.burst(0, 3.4, 105, 0.42, "lowpass", 0.48);
+    // Paired axle impacts swell and recede under the intercom.
+    for (let i = 0; i < 7; i++) {
+      const level = 0.13 * Math.sin((i + 1) * Math.PI / 8);
+      const delay = i * 0.32;
+      this.strike(101, 44, 0.36, level, delay);
+      this.strike(93, 41, 0.32, level * 0.76, delay + 0.11);
+      this.burst(delay, 0.18, 440, level * 1.6);
+      this.burst(delay + 0.11, 0.15, 315, level);
+    }
+    // Slightly detuned horn pipes dip in pitch as the locomotive passes.
+    for (const hz of [218, 274, 329]) {
+      const { ctx, gain, t } = this.envelope(0.22, 3.1, 0.035, 0.48);
+      const horn = ctx.createOscillator();
+      horn.type = "triangle";
+      horn.frequency.setValueAtTime(hz, t);
+      horn.frequency.setValueAtTime(hz, t + 0.55);
+      horn.frequency.linearRampToValueAtTime(hz * 0.93, t + 1.35);
+      horn.connect(gain);
+      horn.start(t);
+      horn.stop(t + 3.1);
+    }
+  }
   whistle() {
     if (!this.context || this.muted) return;
     this.burst(0, 2.8, 1800, 0.14, "bandpass", 0.18);

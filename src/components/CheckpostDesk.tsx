@@ -6,7 +6,7 @@ import type { SoundEffects } from "@/lib/soundEffects";
 import { AudioButton, Icon, Instructions, Panel, RailWheel, type AudioProps } from "./Hardware";
 import { DeskWorkspace } from "./DeskWorkspace";
 import { WindowStage } from "./WindowStage";
-import { IntercomConsole } from "./IntercomConsole";
+import { IntercomConsole, type IntercomKeys } from "./IntercomConsole";
 
 type Props = AudioProps & {
   state: GameState; dispatch: Dispatch<GameAction>; sound: SoundEffects; seconds: number; score: number;
@@ -26,7 +26,34 @@ function VerdictPanel({ row, next }: { row: VerdictRecord; next: () => void }) {
   </Panel>;
 }
 
-export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, report, row, stamp, next, ...audio }: Props) {
+// The shift clock and its announcements survive courier changes, including judge jumps.
+export function CheckpostDesk(props: Props) {
+  const { seconds, sound, row, state } = props;
+  const previous = useRef(seconds);
+  const [arrival, setArrival] = useState<number>();
+  useEffect(() => {
+    const crossing = [30, 120].find(cue => previous.current > cue && seconds <= cue);
+    previous.current = seconds;
+    if (crossing) {
+      sound.locomotivePass();
+      setArrival(crossing);
+    }
+  }, [seconds, sound]);
+  useEffect(() => {
+    if (!arrival) return;
+    const timer = window.setTimeout(() => setArrival(undefined), 3200);
+    return () => clearTimeout(timer);
+  }, [arrival]);
+
+  return <main className={"checkpost" + (row ? " impact" : "") + (arrival ? " rattle" : "")}>
+    <CourierDesk key={state.caseIndex} {...props}/>
+    {arrival && <p role="status" className="platform-toast" key={arrival}>
+      {arrival === 120 ? "23:58 · Last Express approaching Platform 4" : "23:59:30 · Last Express at Platform 4"}
+    </p>}
+  </main>;
+}
+
+function CourierDesk({ state, dispatch, sound, seconds, score, usage, report, row, stamp, next, ...audio }: Props) {
   const courier = CASES[state.caseIndex], caseId = courier.id;
   const [panel, setPanel] = useState<"log" | "info" | null>(null);
   const [speech, setSpeech] = useState<Speech>(courier.opening);
@@ -34,6 +61,8 @@ export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, r
   const [error, setError] = useState("");
   const [showVerdict, setShowVerdict] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const intercom = useRef<IntercomKeys>(null);
+  const replayRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     sound.paper();
@@ -100,7 +129,40 @@ export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, r
   }
   function open(value: typeof panel) { sound.toggle(); setPanel(value); }
 
-  return <main className={"checkpost" + (row ? " impact" : "")}>
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (row || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,textarea,select"))) return;
+      const key = event.key.toLowerCase();
+      if (panel || document.querySelector("dialog[open]")) {
+        if (panel === "log" && key === "l" && !event.repeat) open(null);
+        return;
+      }
+      // Suppress both scrolling and the focused button's native Space click, including repeats.
+      if (key === " ") event.preventDefault();
+      if (event.repeat) return;
+      switch (key) {
+        case " ": intercom.current?.pressSpace(); break;
+        case "1": case "2": case "3": intercom.current?.pressChip(Number(key) - 1); break;
+        case "c": rule("CLEAR"); break;
+        case "h": rule("HOLD"); break;
+        case "r": replayRef.current?.click(); break;
+        case "l": open("log"); break;
+      }
+    }
+    const release = () => intercom.current?.releaseSpace();
+    const keyup = (event: KeyboardEvent) => { if (event.key === " ") release(); };
+    window.addEventListener("keydown", shortcut);
+    window.addEventListener("keyup", keyup);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", shortcut);
+      window.removeEventListener("keyup", keyup);
+      window.removeEventListener("blur", release);
+    };
+  });
+
+  return <>
     <div className="desk-view" inert={!!row}>
       <header className="station">
         <div className="station-name"><RailWheel/><div><b>Chowki</b><span>Nandipur Jn.</span></div></div>
@@ -113,7 +175,7 @@ export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, r
         })}</ol>
         <div className="score"><span>Score</span><b>{score}</b></div>
         <div className="tools">
-          <button className="help" aria-label="Case log" onClick={() => open("log")}><Icon name="book"/><span>Case log</span></button>
+          <button className="help" aria-label="Case log" aria-keyshortcuts="L" onClick={() => open("log")}><Icon name="book"/><span>Case log</span></button>
           <AudioButton {...audio}/>
           <button className="tool-key" aria-label="Info / Sarvam Stack" title="Info / Sarvam Stack" onClick={() => open("info")}><Icon name="info" size={20}/></button>
         </div>
@@ -124,9 +186,9 @@ export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, r
         </nav>
       </header>
       <div className="desk-layout">
-        <WindowStage {...{ courier, sound, speech }} expression={answer?.expression ?? "calm"} pending={!!state.pendingQuestion}/>
+        <WindowStage {...{ courier, sound, speech, replayRef }} expression={answer?.expression ?? "calm"} pending={!!state.pendingQuestion}/>
         <DeskWorkspace {...{ courier, sound, state, dispatch, report }} verdict={row?.verdict}/>
-        <IntercomConsole {...{ courier, state, sound, answer, ask, error, report, rule }} locked={!!row}/>
+        <IntercomConsole ref={intercom} {...{ courier, state, sound, answer, ask, error, report, rule }} locked={!!row}/>
       </div>
     </div>
     {showVerdict && row && <VerdictPanel row={row} next={next}/>}
@@ -155,5 +217,5 @@ export function CheckpostDesk({ state, dispatch, sound, seconds, score, usage, r
         }}>0{c.id} · {c.name} · {c.languageName}</button>)}
       </details>
     </Panel>}
-  </main>;
+  </>;
 }

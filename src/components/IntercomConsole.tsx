@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GameCase, Verdict } from "@/lib/cases";
 import { post, type Answer, type Report } from "@/lib/desk";
 import type { GameState } from "@/lib/gameReducer";
@@ -43,13 +43,18 @@ function Dial({ value, answer }: { value: number; answer?: Answer }) {
   </div>;
 }
 
+export type IntercomKeys = {
+  pressSpace: () => void; releaseSpace: () => void; pressChip: (index: number) => void;
+};
+
 type Props = {
+  ref: Ref<IntercomKeys>;
   courier: GameCase; state: GameState; sound: SoundEffects; answer?: Answer;
   ask: (question: string) => void; error: string; report: Report; rule: (verdict: Verdict) => void; locked: boolean;
 };
 
 type Capture = {
-  abort: AbortController; recorder?: MediaRecorder; stream?: MediaStream; timer?: number;
+  abort: AbortController; recorder?: MediaRecorder; stream?: MediaStream; timer?: number; space: boolean;
 };
 
 function release(session: Capture) {
@@ -58,7 +63,7 @@ function release(session: Capture) {
   session.stream?.getTracks().forEach(track => track.stop());
 }
 
-export function IntercomConsole({ courier, state, sound, answer, ask, error, report, rule, locked }: Props) {
+export function IntercomConsole({ ref, courier, state, sound, answer, ask, error, report, rule, locked }: Props) {
   const [input, setInput] = useState("");
   const [mic, setMic] = useState<"idle" | "request" | "recording" | "processing">("idle");
   const [notice, setNotice] = useState("");
@@ -91,13 +96,13 @@ export function IntercomConsole({ courier, state, sound, answer, ask, error, rep
     }
   }
 
-  async function record() {
+  async function record(space = false) {
     if (disabled || capture.current) return;
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setNotice("Mic unavailable here. Type or use a radio key.");
       return;
     }
-    const session: Capture = { abort: new AbortController() };
+    const session: Capture = { abort: new AbortController(), space };
     capture.current = session;
     const signal = session.abort.signal;
     const chunks: Blob[] = [];
@@ -152,6 +157,12 @@ export function IntercomConsole({ courier, state, sound, answer, ask, error, rep
     ask(question.trim());
   }
 
+  useImperativeHandle(ref, () => ({
+    pressSpace: () => void record(true),
+    releaseSpace: () => { if (capture.current?.space) stop(); },
+    pressChip: index => send(courier.chips[index].question),
+  }));
+
   return <section className="console" aria-label="Interrogation console">
     <Dial value={state.nerve} answer={answer}/>
     <div className="intercom">
@@ -161,7 +172,7 @@ export function IntercomConsole({ courier, state, sound, answer, ask, error, rep
           <i key={i} className={i < state.questionsRemaining ? "lit" : ""}/>)}</span>
       </header>
       <div className="speaker"><i/><span>Saaras v4 · Sarvam 105B · Bulbul v4 Flash</span><i/></div>
-      <button className={"talk " + mic} aria-label="Hold to talk" disabled={disabled || mic === "processing"}
+      <button className={"talk " + mic} aria-label="Hold to talk" aria-keyshortcuts="Space" disabled={disabled || mic === "processing"}
         onContextMenu={e => e.preventDefault()}
         onPointerDown={e => {
           if (e.button !== 0 || !e.isPrimary) return;
@@ -169,10 +180,11 @@ export function IntercomConsole({ courier, state, sound, answer, ask, error, rep
           void record();
         }} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
         onKeyDown={e => {
-          if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) void record(); }
-        }} onKeyUp={e => { if (e.key === " " || e.key === "Enter") stop(); }} onBlur={stop}>
+          if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) void record(); }
+        }} onKeyUp={e => { if (e.key === "Enter") stop(); }} onBlur={stop}>
         <span><Icon name="mic" size={21}/></span>
         {{ idle: "Hold to talk", request: "Allow microphone", recording: "Listening · release to stop", processing: "Transcribing…" }[mic]}
+        {mic === "idle" && <kbd aria-hidden>Space</kbd>}
       </button>
       <form onSubmit={e => { e.preventDefault(); send(input); }}>
         <input ref={field} aria-label="Type a question" placeholder="Type a question…" maxLength={500} value={input}
@@ -180,14 +192,14 @@ export function IntercomConsole({ courier, state, sound, answer, ask, error, rep
         <button disabled={busy || !input.trim()}>Ask <Icon name="arrow" size={15}/></button>
       </form>
       <p role="status" className="com-status">{waiting ? "Awaiting reply…" : notice || error || (!state.questionsRemaining ? "No questions left. Stamp a verdict." : "Or select a question")}</p>
-      <div className="chips">{courier.chips.map(({ question }, i) => <button key={question} disabled={busy} onClick={() => send(question)}>
-        <span>0{i + 1}</span>{question}
+      <div className="chips">{courier.chips.map(({ question }, i) => <button key={question} aria-keyshortcuts={String(i + 1)} disabled={busy} onClick={() => send(question)}>
+        <span aria-hidden>0{i + 1}</span><kbd aria-hidden>{i + 1}</kbd>{question}
       </button>)}</div>
     </div>
     <div className="stamps">
       <h2>Stamp verdict</h2>
-      <div>{(["CLEAR", "HOLD"] as const).map((v, i) => <button className={"stamp " + v} key={v} disabled={locked} onClick={() => rule(v)}>
-        <i aria-hidden/><strong>{v} <span lang="hi">{i ? "रोको" : "जाने दो"}</span></strong>
+      <div>{(["CLEAR", "HOLD"] as const).map((v, i) => <button className={"stamp " + v} key={v} aria-keyshortcuts={v[0]} disabled={locked} onClick={() => rule(v)}>
+        <kbd aria-hidden>{v[0]}</kbd><i aria-hidden/><strong>{v} <span lang="hi">{i ? "रोको" : "जाने दो"}</span></strong>
       </button>)}</div>
     </div>
   </section>;
