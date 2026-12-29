@@ -69,6 +69,8 @@ export function IntercomConsole({ ref, courier, state, sound, answer, ask, error
   const [notice, setNotice] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const capture = useRef<Capture | null>(null);
+  const askRef = useRef(ask);
+  askRef.current = ask;
   const waiting = !!state.pendingQuestion;
   const disabled = waiting || locked || !state.questionsRemaining;
   const busy = disabled || mic !== "idle";
@@ -127,14 +129,20 @@ export function IntercomConsole({ ref, courier, state, sound, answer, ask, error
           const response = await post<{ transcript: string; elapsedMs: number }>("stt", data, signal);
           if (signal.aborted) return;
           report({ product: "stt", mode: "live", ms: response.elapsedMs });
-          if (!response.transcript.trim()) throw new Error("Silent");
-          setInput(response.transcript.trim().slice(0, 500));
-          setNotice("Check the transcript, then press Ask.");
-          field.current?.focus();
+          const transcript = response.transcript.trim().slice(0, 500);
+          if (!transcript) throw new Error("Silent");
+          setMic("idle");
+          capture.current = null;
+          setInput("");
+          setNotice(`Asked: "${transcript}"`);
+          sound.toggle();
+          askRef.current(transcript);
         } catch {
-          if (!signal.aborted) setNotice("No transcript. Try again, type or use a radio key.");
-        } finally {
-          if (!signal.aborted) { setMic("idle"); capture.current = null; }
+          if (!signal.aborted) {
+            setNotice("No transcript. Try again, type or use a radio key.");
+            setMic("idle");
+            capture.current = null;
+          }
         }
       };
       recorder.start();
@@ -183,7 +191,7 @@ export function IntercomConsole({ ref, courier, state, sound, answer, ask, error
           if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) void record(); }
         }} onKeyUp={e => { if (e.key === "Enter") stop(); }} onBlur={stop}>
         <span><Icon name="mic" size={21}/></span>
-        {{ idle: "Hold to talk", request: "Allow microphone", recording: "Listening · release to stop", processing: "Transcribing…" }[mic]}
+        {{ idle: "Hold to talk", request: "Allow microphone", recording: "Listening · release to ask", processing: "Transcribing…" }[mic]}
         {mic === "idle" && <kbd aria-hidden>Space</kbd>}
       </button>
       <form onSubmit={e => { e.preventDefault(); send(input); }}>
@@ -191,7 +199,7 @@ export function IntercomConsole({ ref, courier, state, sound, answer, ask, error
           disabled={disabled} onChange={e => setInput(e.target.value)}/>
         <button disabled={busy || !input.trim()}>Ask <Icon name="arrow" size={15}/></button>
       </form>
-      <p role="status" className="com-status">{waiting ? "Awaiting reply…" : notice || error || (!state.questionsRemaining ? "No questions left. Stamp a verdict." : "Or select a question")}</p>
+      <p role="status" className="com-status">{waiting ? (notice.startsWith("Asked:") ? notice : "Awaiting reply…") : notice || error || (!state.questionsRemaining ? "No questions left. Stamp a verdict." : "Or select a question")}</p>
       <div className="chips">{courier.chips.map(({ question }, i) => <button key={question} aria-keyshortcuts={String(i + 1)} disabled={busy} onClick={() => send(question)}>
         <span aria-hidden>0{i + 1}</span><kbd aria-hidden>{i + 1}</kbd>{question}
       </button>)}</div>

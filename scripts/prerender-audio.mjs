@@ -40,7 +40,7 @@ async function synthesize(voice, clip) {
 }
 
 for (const voice of VOICES) {
-  for (const clip of [voice.opening, voice.stall]) {
+  for (const clip of [voice.opening]) {
     try {
       const bytes = await synthesize(voice, clip);
       const path = fileURLToPath(new URL(`public${clip.audio}`, root));

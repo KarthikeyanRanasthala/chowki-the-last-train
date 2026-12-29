@@ -2,9 +2,21 @@ import type { Voice } from "../voices";
 
 export const TTS_MODEL = "bulbul:v4-flash";
 
+// Bulbul v4 Flash can verbalize Unicode ellipses ("…") literally as "ellipsis".
+export function sanitizeForSpeech(text: string): string {
+  return text
+    .replace(/[\u2026…]+/g, ", ")
+    .replace(/\.{2,}/g, ", ")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/\s*,\s*,+/g, ", ")
+    .replace(/\s+([,।?!.])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function speechRequest(voice: Voice, text: string) {
   return {
-    inputs: [text],
+    inputs: [sanitizeForSpeech(text)],
     target_language_code: voice.language,
     speaker: voice.speaker,
     model: TTS_MODEL,

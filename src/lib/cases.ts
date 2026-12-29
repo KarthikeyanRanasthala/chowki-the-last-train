@@ -136,7 +136,7 @@ export const CASES: readonly GameCase[] = [
     ],
     replies: {
       CARGO: reply("நெசவுத் தறிகள்தான் சார். ரசீதிலும் அதேதான் போட்டிருக்கு.", "Textile looms, sir. The receipt says the same thing."),
-      ORIGIN: reply("மதுரைன்னு சொல்லச் சொன்னாங்க… ஆனா சேலத்தில்தான் சரக்கை ஏத்தினோம்.", "I was told to say Madurai… but we loaded the goods in Salem.", "cracked"),
+      ORIGIN: reply("மதுரைன்னு சொல்லச் சொன்னாங்க, ஆனா சேலத்தில்தான் சரக்கை ஏத்தினோம்.", "I was told to say Madurai… but we loaded the goods in Salem.", "cracked"),
       DATE: reply("இருபத்தொன்பதாம் தேதிதான் அனுப்பினோம். முப்பத்தொண்ணுன்னு யார் எழுதினாங்கன்னு தெரியலையே.", "We dispatched on the 29th. I don't know who wrote the 31st.", "nervous"),
       PERMIT: reply("அலுவலகத்துல கொடுத்தாங்க சார். அந்த எண்ணை நான் எழுதல.", "The office gave it to me, sir. I didn't write that number.", "nervous"),
       SEAL: reply("சரக்கை வாங்கும்போதே முத்திரை இருந்தது. நான் அதைத் தொடல.", "The seal was there when I took delivery. I didn't touch it."),
@@ -248,10 +248,10 @@ export const CASES: readonly GameCase[] = [
       { question: "Where did you start your journey?", topic: "ORIGIN", kind: "bait" },
     ],
     replies: {
-      CARGO: reply("ते रिले आहेत… बिमलच्या पेटीचं वजनही चौसष्ट किलो होतं. ती चिठ्ठी तुम्हाला कुठे मिळाली?", "They're relays… Bimal's crate also weighed 64 kilos. Where did you get that note?", "cracked"),
+      CARGO: reply("ते रिले आहेत, बिमलच्या पेटीचं वजनही चौसष्ट किलो होतं. ती चिठ्ठी तुम्हाला कुठे मिळाली?", "They're relays… Bimal's crate also weighed 64 kilos. Where did you get that note?", "cracked"),
       ORIGIN: reply("नागपूरहून आलो. नंदीपूरला हे सामान पोहोचवायचं आहे.", "I came from Nagpur. This equipment has to reach Nandipur."),
       DATE: reply("आज एकतीस डिसेंबर. मध्यरात्रीच्या आत माल चढला पाहिजे.", "Today is 31 December. We have to load the goods before midnight."),
-      PERMIT: reply("चारशे सतरा… सेंथिलचा क्रमांक पुन्हा वापरला, हो. वेळ नव्हता म्हणून.", "Four seventeen… yes, I reused Senthil's number. There was no time.", "cracked"),
+      PERMIT: reply("चारशे सतरा, सेंथिलचा क्रमांक पुन्हा वापरला, हो. वेळ नव्हता म्हणून.", "Four seventeen… yes, I reused Senthil's number. There was no time.", "cracked"),
       SEAL: reply("शिक्का तपासलेला आहे. परवान्यावर तशी नोंद आहे.", "The seal was checked. It's recorded on the permit."),
       PERSONAL: reply("हो, चिठ्ठीवरची सही माझीच आहे. माल चढवायची जबाबदारी माझी आहे.", "Yes, the signature on the note is mine. Loading the freight is my responsibility.", "nervous"),
       OTHER: reply("गाडी सुटतेय. मालाबद्दल काही विचारायचं असेल तर विचारा.", "The train is leaving. Ask me what you need to know about the freight."),

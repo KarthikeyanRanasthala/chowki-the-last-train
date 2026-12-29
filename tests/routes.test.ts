@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { strToU8, zipSync } from "fflate";
 import { CASES } from "../src/lib/cases";
 import { validateDialogue } from "../src/lib/server/interrogation";
-import { readAudio } from "../src/lib/server/bulbul";
+import { readAudio, sanitizeForSpeech, speechRequest } from "../src/lib/server/bulbul";
 import { POST as interrogate } from "../src/app/api/sarvam/interrogate/route";
 import { POST as scan } from "../src/app/api/sarvam/doc-ai/route";
 import { GET as health } from "../src/app/api/sarvam/health/route";
@@ -21,12 +21,10 @@ function request(input: object) {
   });
 }
 
-test("all ten baked clips have valid WAV headers and all authored replies pass the language checks", () => {
+test("all five baked opening clips have valid WAV headers and all authored replies pass the language checks", () => {
   for (const courier of CASES) {
-    for (const clip of [courier.opening, courier.stall]) {
-      const audio = readFileSync("public" + clip.audio).toString("base64");
-      assert.equal(readAudio({ audios: [audio] }), audio);
-    }
+    const audio = readFileSync("public" + courier.opening.audio).toString("base64");
+    assert.equal(readAudio({ audios: [audio] }), audio);
     for (const reply of Object.values(courier.replies)) {
       assert.deepEqual(validateDialogue(JSON.stringify(reply), courier.language, reply), reply);
     }
@@ -42,6 +40,11 @@ test("wrong language, invented claims, long replies and malformed JSON are rejec
     assert.throws(() => validateDialogue(JSON.stringify({ ...reply, ...changes }), "hi-IN", reply));
   }
   assert.throws(() => validateDialogue("not JSON", "hi-IN", reply));
+});
+
+test("TTS requests strip ellipses and dashes so Bulbul never reads punctuation aloud", () => {
+  assert.equal(sanitizeForSpeech("जी… एक पल... ज़रा — याद करने दीजिए।"), "जी, एक पल, ज़रा, याद करने दीजिए।");
+  assert.deepEqual(speechRequest(CASES[0], "जी… रुकिए।").inputs, ["जी, रुकिए।"]);
 });
 
 test("health only reports configuration and invalid requests fail before upstream calls", async t => {

@@ -85,8 +85,7 @@ function CourierDesk({ state, dispatch, sound, seconds, score, usage, report, ro
     const abort = controller.current = new AbortController();
     dispatch({ type: "ASK", caseId, requestId });
     setError("");
-    setSpeech(courier.stall);
-    void sound.play(courier.stall.audio);
+    sound.stopVoice();
     try {
       const result = await post<Answer>("interrogate", { caseId, question }, abort.signal);
       if (abort.signal.aborted) return;
@@ -112,7 +111,6 @@ function CourierDesk({ state, dispatch, sound, seconds, score, usage, report, ro
     } catch {
       if (abort.signal.aborted) return;
       sound.stopVoice();
-      setSpeech(speech);
       dispatch({ type: "CANCEL_QUESTION", caseId, requestId });
       setError("Line disconnected. Question refunded. Try again.");
     } finally {
@@ -208,7 +206,7 @@ function CourierDesk({ state, dispatch, sound, seconds, score, usage, report, ro
       <Instructions/>
       <details className="stack" open><summary>Sarvam activity · mean live latency</summary>
         {usageRows(usage).map(r => <div key={r.name}><span>{r.name}</span> {r.detail}{r.ms !== null && " · " + r.ms + " ms"}</div>)}
-        <p>Openings and pauses are recorded Bulbul voices. Only returned API results count here.</p>
+        <p>Opening lines are pre-rendered Bulbul voices. Only returned API results count here.</p>
       </details>
       <details className="stack"><summary>Judge fast-forward / Jump case</summary>
         <p>Skipped cases stay unresolved. Going back removes later verdicts. The clock keeps running.</p>

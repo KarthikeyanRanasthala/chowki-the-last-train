@@ -51,7 +51,7 @@ Typed question or radio key -----+--> Ask
               +------------------------+--------------------+
               v                                             v
     Browser plays cached                     /api/sarvam/interrogate
-    Bulbul stall clip                        Prism -> topic + specificity
+    Intercom / chips -> /api/sarvam/interrogate -> Prism -> topic + specificity
     while the courier thinks                            |
                                              Case file -> authorized line
                                                         |
@@ -114,7 +114,7 @@ Tests use fixtures and mocked services. Stop the development server before start
 | After changing | Command | Result |
 | --- | --- | --- |
 | Permit fields in [cases.ts](src/lib/cases.ts) | `npm run prerender:permits` | Renders five local PNGs in `public/permits/` with the bundled fonts |
-| Voice cues in [voices.ts](src/lib/voices.ts) | `npm run prerender:audio` | Writes five opening and five stall WAVs to `public/audio/`. Requires a key and makes ten billable synthesis requests on a successful run without retries |
+| Voice cues in [voices.ts](src/lib/voices.ts) | `npm run prerender:audio` | Writes five opening WAVs to `public/audio/`. Requires a key and makes five billable synthesis requests on a successful run without retries |
 
 ## Deploy to Vercel
 

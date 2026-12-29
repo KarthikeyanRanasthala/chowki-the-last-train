@@ -35,7 +35,6 @@ export default function Home() {
       });
     for (const courier of CASES) {
       sound.preload(courier.opening.audio);
-      sound.preload(courier.stall.audio);
     }
     return () => { abort.abort(); sound.dispose(); };
   }, [sound]);

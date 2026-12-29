@@ -114,7 +114,7 @@ export async function converse(courier: GameCase, telemetry: Telemetry, authoriz
   // No raw player input, verdict, other dossiers or unrelated topics go into the conversation.
   const system = [
     `You play ${courier.name}, speaking natural colloquial ${courier.languageName} in its native script.`,
-    "Deliver the authorized line in first person. Keep its words in order. Vary pauses and expression with the pressure.",
+    "Deliver the authorized line in first person. Keep its words in order. Vary pauses and expression with the pressure, using commas or periods instead of ellipses.",
     `You may use these optional interjections: ${fillers[courier.language].join(", ")}.`,
     "Never add any fact, name, number, place or accusation. Spell out numbers in the native script.",
     "Return only one JSON object with nativeReply (at most 22 words), englishCaption (copy exactly),",
